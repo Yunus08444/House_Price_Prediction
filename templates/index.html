@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>House Price Predictions</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body style="background-color:#f5f6fa;">
+
+<div class="container mt-4">
+
+    <h2>House Price Predictions</h2>
+    <h5 class="text-muted">Linear Regression</h5>
+
+    <div class="row mt-4">
+
+        <!-- ГРАФИК -->
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h6>Linear Regression Result</h6>
+                <img src="data:image/png;base64,{{ graph }}" class="img-fluid"/>
+            </div>
+        </div>
+
+        <!-- R2 -->
+        <div class="col-md-6">
+            <div class="card p-3 text-center">
+                <h3>0.64</h3>
+                <p class="text-muted">Model Accuracy (R²)</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ФОРМА -->
+    <div class="card mt-4 p-4">
+        <h5>Make a Prediction</h5>
+
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6">
+                    <input name="age" class="form-control mb-2" placeholder="Housing Median Age">
+                    <input name="rooms" class="form-control mb-2" placeholder="Total Rooms">
+                    <input name="bedrooms" class="form-control mb-2" placeholder="Total Bedrooms">
+                </div>
+
+                <div class="col-md-6">
+                    <input name="income" class="form-control mb-2" placeholder="Median Income">
+
+                    <select name="ocean" class="form-control mb-2">
+                        <option value="INLAND">INLAND</option>
+                        <option value="ISLAND">ISLAND</option>
+                        <option value="NEAR BAY">NEAR BAY</option>
+                        <option value="NEAR OCEAN">NEAR OCEAN</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn btn-primary w-100 mt-3">Predict</button>
+        </form>
+
+        {% if prediction %}
+        <div class="alert alert-success mt-3 text-center">
+            💰 $ {{ prediction }}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ТАБЛИЦА -->
+    <div class="card mt-4 p-3">
+        {{ tables[0]|safe }}
+    </div>
+
+</div>
+
+</body>
+</html>
