@@ -49,7 +49,8 @@ plt.plot([Y_test.min(), Y_test.max()], [Y_test.min(), Y_test.max()], 'r--', lw=2
 plt.xlabel("Actual Median House Value")
 plt.ylabel("Predicted Median House Value")
 plt.title("Linear Regression Predictions")
-plt.show()
+plt.savefig("predictions.png", dpi=120, bbox_inches="tight")
+print("График сохранён: predictions.png")
 
 
 

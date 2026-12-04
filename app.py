@@ -1,10 +1,13 @@
 from flask import Flask, render_template, request
 import joblib
 import pandas as pd
-import numpy as np
+import matplotlib
+matplotlib.use('Agg')  # draw plots without a GUI (needed inside a web server)
 import matplotlib.pyplot as plt
 import io
 import base64
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score
 
 app = Flask(__name__)
 
@@ -27,27 +30,38 @@ df_sample = pd.read_csv('house.csv').head(10)
 
 
 def create_plot():
-    x = np.random.randint(20000, 100000, 100)
-    y = x + np.random.randint(-10000, 10000, 100)
+    """Actual vs predicted prices on the same test split that train.py uses."""
+    df = pd.read_csv('house.csv')
+    df = df.drop(['longitude', 'latitude', 'population', 'households'], axis=1)
+    X = df.drop('median_house_value', axis=1)
+    y = df['median_house_value']
+    X = X.fillna(X.mean(numeric_only=True))
+    X = pd.get_dummies(X, drop_first=True)[feature_columns]
+    _, X_test, _, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    y_pred = model.predict(scaler.transform(X_test))
 
-    plt.figure()
-    plt.scatter(x, y, alpha=0.4)
-    plt.plot([x.min(), x.max()], [x.min(), x.max()])
+    plt.figure(figsize=(7, 4.5))
+    plt.scatter(y_test, y_pred, alpha=0.3, s=10)
+    plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'r--')
+    plt.xlabel('Actual price, $')
+    plt.ylabel('Predicted price, $')
+    plt.title(f'Test set: actual vs predicted (R² = {r2_score(y_test, y_pred):.2f})')
+    plt.tight_layout()
 
     img = io.BytesIO()
     plt.savefig(img, format='png')
-    img.seek(0)
-
-    graph_url = base64.b64encode(img.getvalue()).decode()
     plt.close()
+    return base64.b64encode(img.getvalue()).decode()
 
-    return graph_url
+
+# The plot does not depend on user input, so build it once at startup
+GRAPH = create_plot()
 
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
     prediction = None
-    graph = create_plot()
+    graph = GRAPH
 
     if request.method == 'POST':
         try:
@@ -67,9 +81,9 @@ def index():
             df = pd.DataFrame([data])
             df_scaled = scaler.transform(df)
 
-            prediction = model.predict(df_scaled)[0]
+            prediction = f"{model.predict(df_scaled)[0]:,.0f}"
 
-        except:
+        except (KeyError, ValueError):
             prediction = "Ошибка ввода"
 
     return render_template(

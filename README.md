@@ -30,8 +30,8 @@
 ### 1. Клонирование репозитория
 
 ```bash
-git clone https://github.com/Yunus08444/dataset.git
-cd dataset
+git clone https://github.com/Yunus08444/House_Price_Prediction.git
+cd House_Price_Prediction
 ```
 
 ### 2. Создание виртуального окружения
@@ -57,7 +57,7 @@ source .venv/bin/activate
 ### 4. Установка зависимостей
 
 ```bash
-pip install pandas numpy scikit-learn flask matplotlib joblib
+pip install -r requirements.txt
 ```
 
 ### 5. Обучение модели
@@ -84,6 +84,20 @@ python app.py
 
 
 http://127.0.0.1:5000/
+
+## 📊 Результаты
+
+Датасет California Housing (`house.csv`, 20 640 домов). Признаки: возраст дома, число комнат и спален,
+медианный доход района и близость к океану (One-Hot Encoding). Разделение train/test = 80/20, `random_state=42`.
+
+| Метрика (test) | Значение |
+|---|---|
+| RMSE | ≈ 73 000 $ |
+| R² | 0.59 |
+
+На главной странице приложения показан график «реальная цена — предсказанная цена» для тестовой выборки.
+Линейная модель объясняет около 60% разброса цен; заметно хуже она предсказывает самые дорогие дома
+(в датасете цены обрезаны на 500 000 $).
 
 ## 🧠 Как это работает
 
