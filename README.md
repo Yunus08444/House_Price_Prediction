@@ -6,6 +6,9 @@ Machine learning project that predicts the median home value of a California dis
 Three regression models are compared with cross-validation, the best one is served by a
 Flask web app with a form and a JSON API.
 
+**Live demo:** https://house-price-prediction-plbp.onrender.com (free instance: the first
+request after a pause can take up to a minute).
+
 ![Web app](docs/screenshot.png)
 
 ## Results
@@ -93,8 +96,8 @@ GitHub Actions runs the linter, the tests and a full training run on every push.
 
 ## Deployment
 
-`render.yaml` deploys the app to Render for free: the model is trained during the build,
-gunicorn serves it.
+`render.yaml` deploys the app to Render for free (**New → Blueprint** in the Render
+dashboard): the model is trained during the build, gunicorn serves it.
 
 ## Project structure
 
