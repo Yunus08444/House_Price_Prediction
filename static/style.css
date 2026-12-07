@@ -1,0 +1,85 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #1f2933;
+    background: #f4f6f8;
+    line-height: 1.5;
+}
+
+.page { max-width: 1120px; margin: 0 auto; padding: 32px 20px 48px; }
+
+h1 { margin: 0 0 8px; font-size: 30px; }
+h2 { margin: 0 0 16px; font-size: 19px; }
+.lead { margin: 0 0 24px; color: #52606d; max-width: 720px; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+.card {
+    background: #fff;
+    border: 1px solid #e4e7eb;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: 14px; }
+.field span { color: #52606d; }
+
+input, select {
+    font: inherit;
+    padding: 9px 11px;
+    border: 1px solid #cbd2d9;
+    border-radius: 8px;
+    background: #fff;
+}
+input:focus, select:focus { outline: 2px solid #2563eb33; border-color: #2563eb; }
+
+button {
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: #2563eb;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+button:hover { background: #1d4ed8; }
+button:disabled { background: #9aa5b1; cursor: not-allowed; }
+
+.error { color: #c81e1e; }
+.alert { padding: 10px 12px; border-radius: 8px; background: #fde8e8; }
+
+.result {
+    margin-top: 20px;
+    padding: 18px;
+    text-align: center;
+    background: #ecfdf3;
+    border: 1px solid #a6e9c1;
+    border-radius: 10px;
+}
+.result span, .result small { display: block; color: #52606d; font-size: 14px; }
+.result strong { display: block; margin: 4px 0; font-size: 34px; color: #05603a; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.stats div { padding: 12px; text-align: center; background: #f4f6f8; border-radius: 8px; }
+.stats strong { display: block; font-size: 20px; }
+.stats span { font-size: 13px; color: #52606d; }
+
+img { width: 100%; height: auto; border-radius: 8px; }
+
+table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid #e4e7eb; }
+tr.best td { font-weight: 600; background: #eef4ff; }
+
+.note { font-size: 13px; color: #52606d; }
+code { font-size: 13px; background: #f4f6f8; padding: 1px 5px; border-radius: 4px; }
+
+@media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+}

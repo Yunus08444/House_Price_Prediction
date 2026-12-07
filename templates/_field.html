@@ -1,0 +1,6 @@
+<label class="field">
+    <span>{{ fields[name][0] }}</span>
+    <input type="number" step="any" id="{{ name }}" name="{{ name }}" value="{{ values[name] }}"
+           min="{{ fields[name][1] }}" max="{{ fields[name][2] }}" required>
+    {% if errors[name] %}<small class="error">{{ errors[name] }}</small>{% endif %}
+</label>
