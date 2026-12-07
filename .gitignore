@@ -5,4 +5,7 @@ venv/
 .idea/
 .vscode/
 .env
-predictions.png
+models/
+.pytest_cache/
+.ruff_cache/
+.coverage

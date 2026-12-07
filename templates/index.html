@@ -1,78 +1,110 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>House Price Predictions</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>California House Price Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+<body>
+<main class="page">
+    <header>
+        <h1>California house price prediction</h1>
+        <p class="lead">
+            Estimates the median home value of a California district from its location,
+            age of homes and income of residents. Trained on the California Housing dataset
+            (20&nbsp;640 districts, 1990 census).
+        </p>
+    </header>
 
-<body style="background-color:#f5f6fa;">
-
-<div class="container mt-4">
-
-    <h2>House Price Predictions</h2>
-    <h5 class="text-muted">Linear Regression</h5>
-
-    <div class="row mt-4">
-
-        <!-- ГРАФИК -->
-        <div class="col-md-6">
-            <div class="card p-3">
-                <h6>Linear Regression Result</h6>
-                <img src="data:image/png;base64,{{ graph }}" class="img-fluid"/>
-            </div>
-        </div>
-
-        <!-- R2 -->
-        <div class="col-md-6">
-            <div class="card p-3 text-center">
-                <h3>0.64</h3>
-                <p class="text-muted">Model Accuracy (R²)</p>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- ФОРМА -->
-    <div class="card mt-4 p-4">
-        <h5>Make a Prediction</h5>
-
-        <form method="POST">
-            <div class="row">
-                <div class="col-md-6">
-                    <input name="age" class="form-control mb-2" placeholder="Housing Median Age">
-                    <input name="rooms" class="form-control mb-2" placeholder="Total Rooms">
-                    <input name="bedrooms" class="form-control mb-2" placeholder="Total Bedrooms">
-                </div>
-
-                <div class="col-md-6">
-                    <input name="income" class="form-control mb-2" placeholder="Median Income">
-
-                    <select name="ocean" class="form-control mb-2">
-                        <option value="&lt;1H OCEAN">&lt;1H OCEAN</option>
-                        <option value="INLAND">INLAND</option>
-                        <option value="ISLAND">ISLAND</option>
-                        <option value="NEAR BAY">NEAR BAY</option>
-                        <option value="NEAR OCEAN">NEAR OCEAN</option>
+    <div class="grid">
+        <section class="card">
+            <h2>Describe a district</h2>
+            {% if not model_ready %}
+            <p class="alert error">The model is not trained yet. Run <code>python -m house_price.train</code>.</p>
+            {% endif %}
+            <form method="post" novalidate>
+                <label class="field">
+                    <span>City preset</span>
+                    <select id="city" name="city">
+                        <option value="">Custom location</option>
+                        {% for name, (lat, lon, ocean) in cities.items() %}
+                        <option value="{{ name }}" data-lat="{{ lat }}" data-lon="{{ lon }}" data-ocean="{{ ocean }}" {% if values.city == name %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
                     </select>
+                </label>
+                <div class="row">
+                    {% for name in ['latitude', 'longitude'] %}{% include '_field.html' %}{% endfor %}
                 </div>
+                <label class="field">
+                    <span>Ocean proximity</span>
+                    <select name="ocean_proximity" id="ocean_proximity">
+                        {% for option in ocean_options %}
+                        <option value="{{ option }}" {% if values.ocean_proximity == option %}selected{% endif %}>{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if errors.ocean_proximity %}<small class="error">{{ errors.ocean_proximity }}</small>{% endif %}
+                </label>
+                <div class="row">
+                    {% for name in ['median_income', 'housing_median_age'] %}{% include '_field.html' %}{% endfor %}
+                </div>
+                <div class="row">
+                    {% for name in ['rooms_per_household', 'bedrooms_per_household'] %}{% include '_field.html' %}{% endfor %}
+                </div>
+                <div class="row">
+                    {% for name in ['people_per_household', 'households'] %}{% include '_field.html' %}{% endfor %}
+                </div>
+                <button type="submit" {% if not model_ready %}disabled{% endif %}>Predict price</button>
+            </form>
+
+            {% if price %}
+            <div class="result">
+                <span>Predicted median home value</span>
+                <strong>${{ '{:,.0f}'.format(price) }}</strong>
+                <small>In 1990 dollars; the dataset caps values at $500,000.</small>
             </div>
+            {% endif %}
+        </section>
 
-            <button class="btn btn-primary w-100 mt-3">Predict</button>
-        </form>
-
-        {% if prediction %}
-        <div class="alert alert-success mt-3 text-center">
-            💰 $ {{ prediction }}
-        </div>
-        {% endif %}
+        <section class="card">
+            <h2>How good is the model</h2>
+            {% if metrics %}
+            <div class="stats">
+                <div><strong>{{ '%.2f'|format(metrics.test.r2) }}</strong><span>R² on test set</span></div>
+                <div><strong>${{ '{:,}'.format(metrics.test.rmse) }}</strong><span>RMSE</span></div>
+                <div><strong>${{ '{:,}'.format(metrics.test.mae) }}</strong><span>Mean abs. error</span></div>
+            </div>
+            <img src="{{ url_for('static', filename='predictions.png') }}" alt="Actual vs predicted prices on the test set">
+            <table>
+                <thead><tr><th>Model</th><th>CV RMSE</th><th>Test R²</th></tr></thead>
+                <tbody>
+                {% for row in metrics.models %}
+                <tr {% if row.model == metrics.best_model %}class="best"{% endif %}>
+                    <td>{{ row.model }}</td>
+                    <td>${{ '{:,}'.format(row.cv_rmse) }}</td>
+                    <td>{{ '%.3f'|format(row.r2) }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <p class="note">The model with the lowest cross-validated RMSE is used.
+                {{ '{:,}'.format(metrics.test_rows) }} districts were held out for testing.</p>
+            {% else %}
+            <p class="note">Metrics appear after training.</p>
+            {% endif %}
+            <p class="note">JSON API: <code>POST /api/predict</code> ·
+                <a href="https://github.com/Yunus08444/House_Price_Prediction">Source on GitHub</a></p>
+        </section>
     </div>
-
-    <!-- ТАБЛИЦА -->
-    <div class="card mt-4 p-3">
-        {{ tables[0]|safe }}
-    </div>
-
-</div>
-
+</main>
+<script>
+    document.getElementById('city').addEventListener('change', function () {
+        const option = this.selectedOptions[0];
+        if (!option.value) return;
+        document.getElementById('latitude').value = option.dataset.lat;
+        document.getElementById('longitude').value = option.dataset.lon;
+        document.getElementById('ocean_proximity').value = option.dataset.ocean;
+    });
+</script>
 </body>
 </html>
